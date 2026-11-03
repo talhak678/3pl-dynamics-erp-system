@@ -171,21 +171,83 @@ router.post('/ecommerce/webhook/:storeId', async (req, res) => {
     if (eventType === 'lead.submitted') {
       const leadPayload = req.body;
 
+      const customerName = leadPayload.name || leadPayload.customerName || 'Web Prospect';
+      const customerEmail = (leadPayload.email || '').toLowerCase();
+      const customerPhone = leadPayload.phone || '';
+      const orderMessage = leadPayload.message || leadPayload.orderNotes || '';
+      const externalId =
+        leadPayload.externalOrderId ||
+        leadPayload.externalCustomerId ||
+        `LEAD-${Date.now().toString().slice(-8)}`;
+      const orderNumber =
+        leadPayload.orderNumber ||
+        `ORD-WEB-${Date.now().toString().slice(-6)}`;
+
+      // 1. Create and save CustomerSync document
       const newContact = await new CustomerSync({
         createdBy: store.createdBy,
         createdByUser: store.createdByUser,
         websiteConfig: store._id,
         sourcePlatform: store.name || store.platform,
         sourceType: leadPayload.sourceType || 'saas_contact_form',
-        name: leadPayload.name || 'Web Prospect',
-        email: (leadPayload.email || '').toLowerCase(),
-        phone: leadPayload.phone || '',
+        name: customerName,
+        email: customerEmail,
+        phone: customerPhone,
         company: leadPayload.company || '',
         city: leadPayload.city || '',
         country: leadPayload.country || '',
-        externalCustomerId: leadPayload.externalCustomerId || '',
-        message: leadPayload.message || '',
+        externalCustomerId: externalId,
+        message: orderMessage,
         crmStatus: 'unlinked',
+        syncedAt: new Date(),
+      }).save();
+
+      // 2. Dual Sync: Immediately create and save OnlineOrder document in the same request cycle
+      const items =
+        Array.isArray(leadPayload.items) && leadPayload.items.length > 0
+          ? leadPayload.items.map((item) => ({
+              name: item.name || 'SaaS Service Request',
+              sku: item.sku || 'SAAS-LEAD',
+              quantity: item.quantity || 1,
+              price: item.price || 0,
+              total: item.total || (item.quantity || 1) * (item.price || 0),
+            }))
+          : [
+              {
+                name: leadPayload.plan || 'SaaS Contact Inquiry / Service Request',
+                sku: 'SAAS-LEAD',
+                quantity: 1,
+                price: leadPayload.price || leadPayload.totalAmount || 0,
+                total: leadPayload.totalAmount || leadPayload.price || 0,
+              },
+            ];
+
+      const newOrder = await new OnlineOrder({
+        createdBy: store.createdBy,
+        createdByUser: store.createdByUser,
+        websiteConfig: store._id,
+        orderNumber,
+        externalOrderId: externalId,
+        customer: {
+          name: customerName,
+          email: customerEmail,
+          phone: customerPhone,
+          address: leadPayload.address || '',
+          city: leadPayload.city || '',
+          country: leadPayload.country || '',
+          postalCode: leadPayload.postalCode || '',
+        },
+        items,
+        subtotal: leadPayload.subtotal || leadPayload.totalAmount || 0,
+        taxTotal: leadPayload.taxTotal || 0,
+        shippingTotal: leadPayload.shippingTotal || 0,
+        discountTotal: leadPayload.discountTotal || 0,
+        totalAmount: leadPayload.totalAmount || 0,
+        currency: leadPayload.currency || 'USD',
+        paymentStatus: 'pending',
+        fulfillmentStatus: 'pending',
+        paymentMethod: leadPayload.paymentMethod || 'Custom Website Lead Form',
+        notes: orderMessage,
         syncedAt: new Date(),
       }).save();
 
@@ -195,7 +257,9 @@ router.post('/ecommerce/webhook/:storeId', async (req, res) => {
       return res.status(200).json({
         success: true,
         contactId: newContact._id,
-        message: 'Lead webhook successfully ingested into ERP.',
+        orderId: newOrder._id,
+        orderNumber: newOrder.orderNumber,
+        message: 'Lead webhook successfully ingested into ERP as Contact and Online Order.',
       });
     }
 
