@@ -87,7 +87,16 @@ export const ROLE_PRESETS = {
   'Marketing Manager': ['dashboard', 'lead', 'customer', 'company', 'people'],
 
   // The stock side of the business. No verified dependency draws this outward.
-  'Inventory Manager': ['dashboard', 'product', 'category/product', 'order'],
+  'Inventory Manager': [
+    'dashboard',
+    'product',
+    'category/product',
+    'warehouse',
+    'stock_tracking',
+    'stock_adjustments',
+    'stock_transfers',
+    'order',
+  ],
 
   // Answers customer questions from real records, but holds no invoice access -
   // there is no read-only grant in this system, so `invoice` would let support

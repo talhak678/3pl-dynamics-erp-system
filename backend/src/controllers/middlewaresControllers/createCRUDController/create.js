@@ -1,4 +1,6 @@
 const { applyAssignedTo } = require('../../../utils/assignee');
+const mongoose = require('mongoose');
+const { isStockActivity, createStockActivity } = require('./stockActivity');
 
 const create = async (Model, req, res) => {
   // Creating a new document in the collection
@@ -35,9 +37,11 @@ const create = async (Model, req, res) => {
     });
   }
 
-  const result = await new Model({
-    ...req.body,
-  }).save();
+  const result = isStockActivity(Model)
+    ? await createStockActivity(Model, mongoose.model('StockTracking'), req.body)
+    : await new Model({
+        ...req.body,
+      }).save();
 
   // Returning successfull response
   return res.status(200).json({

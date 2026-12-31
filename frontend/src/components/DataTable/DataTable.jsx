@@ -101,10 +101,10 @@ export default function DataTable({ config, extra = [] }) {
   }
 
   let dispatchColumns = [];
-  if (fields) {
-    dispatchColumns = [...dataForTable({ fields, translate, moneyFormatter, dateFormat })];
-  } else {
+  if (dataTableColumns) {
     dispatchColumns = [...dataTableColumns];
+  } else if (fields) {
+    dispatchColumns = [...dataForTable({ fields, translate, moneyFormatter, dateFormat })];
   }
 
   dataTableColumns = [

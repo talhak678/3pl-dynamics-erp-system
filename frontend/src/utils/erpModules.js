@@ -70,13 +70,15 @@ export const MODULE_GROUPS = [
   {
     key: 'products-inventory',
     label: 'Products & Inventory',
-    order: ['product', 'category/product'],
-    placeholders: [
-      { key: 'placeholder:stock_tracking', label: 'Stock Tracking' },
-      { key: 'placeholder:warehouses', label: 'Warehouses' },
-      { key: 'placeholder:stock_adjustments', label: 'Stock Adjustments' },
-      { key: 'placeholder:stock_transfers', label: 'Stock Transfers' },
+    order: [
+      'product',
+      'category/product',
+      'warehouse',
+      'stock_tracking',
+      'stock_adjustments',
+      'stock_transfers',
     ],
+    placeholders: [],
   },
   {
     key: 'purchase-suppliers',
@@ -175,6 +177,10 @@ const PRESENTATION = {
 
   product: ['Products', 'products-inventory'],
   'category/product': ['Products Category', 'products-inventory'],
+  warehouse: ['Warehouses', 'products-inventory'],
+  stock_tracking: ['Stock Tracking', 'products-inventory'],
+  stock_adjustments: ['Stock Adjustments', 'products-inventory'],
+  stock_transfers: ['Stock Transfers', 'products-inventory'],
 
   people: ['People', 'hr-payroll'],
 

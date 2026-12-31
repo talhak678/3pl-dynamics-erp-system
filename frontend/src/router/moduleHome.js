@@ -31,6 +31,7 @@ export const MODULE_HOME_PATHS = {
   offer: '/offer',
   product: '/product',
   'category/product': '/category/product',
+  warehouse: '/warehouse',
   order: '/order',
   expenses: '/expenses',
   'category/expenses': '/category/expenses',
