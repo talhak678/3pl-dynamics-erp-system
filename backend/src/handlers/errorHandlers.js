@@ -9,7 +9,12 @@
 exports.catchErrors = (fn) => {
   return function (req, res, next) {
     return fn(req, res, next).catch((error) => {
-      if (error.name == 'ValidationError') {
+      if (error.name === 'StockInventoryError') {
+        return res.status(error.statusCode).json({
+          success: false,
+          message: error.message,
+        });
+      } else if (error.name == 'ValidationError') {
         return res.status(400).json({
           success: false,
           result: null,

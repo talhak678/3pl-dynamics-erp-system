@@ -40,6 +40,10 @@ const OfferRead = lazy(() => import('@/pages/Offer/OfferRead'));
 const OfferUpdate = lazy(() => import('@/pages/Offer/OfferUpdate'));
 const Product = lazy(() => import('@/pages/Product'));
 const ProductCategory = lazy(() => import('@/pages/ProductCategory'));
+const Warehouse = lazy(() => import('@/pages/Warehouse'));
+const StockTracking = lazy(() => import('@/pages/StockTracking'));
+const StockAdjustment = lazy(() => import('@/pages/StockAdjustment/index.jsx'));
+const StockTransfer = lazy(() => import('@/pages/StockTransfer/index.jsx'));
 const Order = lazy(() => import('@/pages/Order'));
 const Expense = lazy(() => import('@/pages/Expense'));
 const ExpenseCategory = lazy(() => import('@/pages/ExpenseCategory'));
@@ -258,6 +262,22 @@ let routes = {
     {
       path: '/category/product',
       element: guarded('category/product', <ProductCategory />),
+    },
+    {
+      path: '/warehouse',
+      element: guarded('warehouse', <Warehouse />),
+    },
+    {
+      path: '/stock-tracking',
+      element: guarded('stock_tracking', <StockTracking />),
+    },
+    {
+      path: '/stock-adjustment',
+      element: guarded('stock_adjustments', <StockAdjustment />),
+    },
+    {
+      path: '/stock-transfer',
+      element: guarded('stock_transfers', <StockTransfer />),
     },
     {
       path: '/order',

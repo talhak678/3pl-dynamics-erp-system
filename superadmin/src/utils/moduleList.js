@@ -2,7 +2,7 @@
  * The ERP modules a tenant account can be granted, grouped under the ten parent
  * modules the sidebar renders.
  *
- * The 24 grantable keys MUST stay byte-identical to MODULE_KEYS in the backend's
+ * The set of grantable keys MUST match MODULE_KEYS in the backend's
  * src/utils/moduleList.js - that file is the validation whitelist, and a key
  * present here but absent there is rejected with a 400 "Unknown module key".
  * The backend deliberately does not expose its list over the API, so this is a
@@ -67,13 +67,15 @@ export const MODULE_GROUPS = [
   {
     key: 'products-inventory',
     label: 'Products & Inventory',
-    order: ['product', 'category/product'],
-    placeholders: [
-      { key: 'placeholder:stock_tracking', label: 'Stock Tracking' },
-      { key: 'placeholder:warehouses', label: 'Warehouses' },
-      { key: 'placeholder:stock_adjustments', label: 'Stock Adjustments' },
-      { key: 'placeholder:stock_transfers', label: 'Stock Transfers' },
+    order: [
+      'product',
+      'category/product',
+      'warehouse',
+      'stock_tracking',
+      'stock_adjustments',
+      'stock_transfers',
     ],
+    placeholders: [],
   },
   {
     key: 'purchase-suppliers',
@@ -166,6 +168,10 @@ const PRESENTATION = {
 
   product: ['Products', 'products-inventory'],
   'category/product': ['Products Category', 'products-inventory'],
+  warehouse: ['Warehouses', 'products-inventory'],
+  stock_tracking: ['Stock Tracking', 'products-inventory'],
+  stock_adjustments: ['Stock Adjustments', 'products-inventory'],
+  stock_transfers: ['Stock Transfers', 'products-inventory'],
 
   people: ['People', 'hr-payroll'],
 

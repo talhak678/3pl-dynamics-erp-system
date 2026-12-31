@@ -52,6 +52,7 @@ function FormElement({ field, feedback, setFeedback }) {
     <Form.Item
       label={translate(field.label)}
       name={field.name}
+      initialValue={field.defaultValue}
       rules={[
         {
           required: field.required || false,
@@ -61,7 +62,6 @@ function FormElement({ field, feedback, setFeedback }) {
     >
       <Select
         showSearch={field.showSearch}
-        defaultValue={field.defaultValue}
         style={{
           width: '100%',
         }}
@@ -81,6 +81,7 @@ function FormElement({ field, feedback, setFeedback }) {
     <Form.Item
       label={translate(field.label)}
       name={field.name}
+      initialValue={field.defaultValue}
       rules={[
         {
           required: field.required || false,
@@ -89,7 +90,6 @@ function FormElement({ field, feedback, setFeedback }) {
       ]}
     >
       <Select
-        defaultValue={field.defaultValue}
         style={{
           width: '100%',
         }}
@@ -110,6 +110,7 @@ function FormElement({ field, feedback, setFeedback }) {
     <Form.Item
       label={translate(field.label)}
       name={field.name}
+      initialValue={field.defaultValue}
       rules={[
         {
           required: field.required || false,
@@ -145,7 +146,6 @@ function FormElement({ field, feedback, setFeedback }) {
     >
       <Select
         showSearch
-        defaultValue={field.defaultValue}
         filterOption={(input, option) =>
           (option?.label ?? '').toLowerCase().includes(input.toLowerCase())
         }
@@ -172,6 +172,7 @@ function FormElement({ field, feedback, setFeedback }) {
     <Form.Item
       label={translate(field.label)}
       name={field.name}
+      initialValue={field.defaultValue}
       rules={[
         {
           required: field.required || false,
@@ -180,7 +181,6 @@ function FormElement({ field, feedback, setFeedback }) {
       ]}
     >
       <Select
-        defaultValue={field.defaultValue}
         style={{
           width: '100%',
         }}
@@ -199,6 +199,7 @@ function FormElement({ field, feedback, setFeedback }) {
     <Form.Item
       label={translate(field.label)}
       name={field.name}
+      initialValue={field.defaultValue}
       rules={[
         {
           required: field.required || false,
@@ -208,7 +209,6 @@ function FormElement({ field, feedback, setFeedback }) {
     >
       <Select
         mode={'multiple'}
-        defaultValue={field.defaultValue}
         style={{
           width: '100%',
         }}
@@ -225,6 +225,7 @@ function FormElement({ field, feedback, setFeedback }) {
     <Form.Item
       label={translate(field.label)}
       name={field.name}
+      initialValue={field.defaultValue}
       rules={[
         {
           required: field.required || false,
@@ -234,7 +235,6 @@ function FormElement({ field, feedback, setFeedback }) {
     >
       <Select
         showSearch
-        defaultValue={field.defaultValue}
         optionFilterProp="children"
         filterOption={(input, option) =>
           (option?.label ?? '').toLowerCase().includes(input.toLowerCase())
@@ -318,13 +318,12 @@ function FormElement({ field, feedback, setFeedback }) {
     url: <Input addonBefore="http://" autoComplete="off" placeholder="www.example.com" />,
     textarea: <TextArea rows={4} />,
     email: <Input autoComplete="off" placeholder="email@example.com" />,
-    number: <InputNumber style={{ width: '100%' }} />,
+    number: <InputNumber min={field.min} max={field.max} style={{ width: '100%' }} />,
     phone: <Input style={{ width: '100%' }} placeholder="+1 123 456 789" />,
     boolean: (
       <Switch
         checkedChildren={<CheckOutlined />}
         unCheckedChildren={<CloseOutlined />}
-        defaultValue={true}
       />
     ),
     date: (
@@ -404,12 +403,23 @@ function FormElement({ field, feedback, setFeedback }) {
     <Form.Item
       label={translate(field.label)}
       name={field.name}
-      rules={[
-        {
-          required: field.required || false,
-          type: filedType[field.type] ?? 'any',
-        },
-      ]}
+      initialValue={field.type === 'boolean' ? (field.defaultValue ?? true) : field.defaultValue}
+      rules={
+        field.type === 'boolean'
+          ? [
+              {
+                type: 'boolean',
+                required: field.required || false,
+                message: `${translate('Please enter')} ${translate(field.label)}`,
+              },
+            ]
+          : [
+              {
+                required: field.required || false,
+                type: filedType[field.type] ?? 'any',
+              },
+            ]
+      }
       valuePropName={field.type === 'boolean' ? 'checked' : 'value'}
       {...dateValueProps}
     >

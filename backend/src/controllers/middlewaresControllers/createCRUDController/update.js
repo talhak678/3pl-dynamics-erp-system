@@ -1,5 +1,7 @@
 const { scopedFilter } = require('../../../middlewares/ownership');
 const { applyAssignedTo, stripAuthorship } = require('../../../utils/assignee');
+const mongoose = require('mongoose');
+const { isStockActivity, updateStockActivity } = require('./stockActivity');
 
 const update = async (Model, req, res) => {
   // Find document by id and updates with the required fields
@@ -24,18 +26,20 @@ const update = async (Model, req, res) => {
     });
   }
 
-  const result = await Model.findOneAndUpdate(
-    {
-      _id: req.params.id,
-      removed: false,
-      ...scopedFilter(Model, req),
-    },
-    req.body,
-    {
-      new: true, // return the new result instead of the old one
-      runValidators: true,
-    }
-  ).exec();
+  const result = isStockActivity(Model)
+    ? await updateStockActivity(Model, mongoose.model('StockTracking'), req, req.body)
+    : await Model.findOneAndUpdate(
+        {
+          _id: req.params.id,
+          removed: false,
+          ...scopedFilter(Model, req),
+        },
+        req.body,
+        {
+          new: true, // return the new result instead of the old one
+          runValidators: true,
+        }
+      ).exec();
   if (!result) {
     return res.status(404).json({
       success: false,

@@ -16,6 +16,7 @@ export const fields = {
   },
   enabled: {
     type: 'boolean',
+    defaultValue: true,
     required: true,
   },
   /**
